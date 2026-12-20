@@ -174,3 +174,6 @@ Actions      1. Block the sender domain, sending IP and the links' domains at th
 - **Lookups:** [VirusTotal](https://www.virustotal.com) (free public API, non-commercial use), [urlscan.io](https://urlscan.io), [AbuseIPDB](https://www.abuseipdb.com), RDAP through [rdap.org](https://rdap.org).
 - **Python libraries:** dkimpy, dnspython, tldextract, OpenCV, Pillow, pypdfium2 and truststore (see `requirements-lock.txt`).
 - **This project:** [MIT License](LICENSE).
+
+---
+**Author:** Fathia Ben Ali · [LinkedIn](https://www.linkedin.com/in/fathia-ben-ali) · [All projects](https://github.com/benalifathia08-source)
