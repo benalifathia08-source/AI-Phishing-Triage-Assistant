@@ -3,14 +3,15 @@
 # M7 (rules-v1.1) was measured with the versions listed in docs/M7_RESULTS.md. After M7 (2026-10-22), two
 # security updates: pillow 12.3.0 -> 13.0.0 and certifi 2026.7.22 -> 2026.10.19. The behaviour fingerprint on
 # fresh facts is unchanged (2ed349b15a66dae8): no development verdict, score or finding changed.
+# 2026-12-21: filelock 4.0.12 -> 4.3.0 and dnspython 2.8.0 -> 2.9.2, also security updates (test suite passes).
 certifi==2026.10.19
 cffi==2.1.1
 charset-normalizer==3.5.2
 colorama==0.4.6
 cryptography==50.0.2
 dkimpy==1.1.8
-dnspython==2.8.0
-filelock==4.0.12
+dnspython==2.9.2
+filelock==4.3.0
 idna==3.20
 iniconfig==2.3.1
 numpy==2.5.3

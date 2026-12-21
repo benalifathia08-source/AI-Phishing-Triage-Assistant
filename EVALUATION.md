@@ -2,15 +2,15 @@
 
 This file fixes **how the tool will be judged before anyone sees a test result**. Changing it after the test run would make the numbers meaningless, so any later change is dated and explained.
 
-Status: **approved by Fathia on 2026-10-11, with the conditions in section 4.** Clarified on 2026-10-22, before any test result existed (section 8).
+Status: **approved on 2026-10-11, with the conditions in section 4.** Clarified on 2026-10-22, before any test result existed (section 8).
 
 ## 1. Datasets
 
 | Set | Source | Development | Test | Notes |
 |---|---|---|---|---|
 | Phishing | [`rf-peixoto/phishing_pot`](https://github.com/rf-peixoto/phishing_pot) at commit `89e2bc0`: the 400 newest samples plus 100 random older ones | 296 | 204 | Split listed in `datasets/phishing_pot_split.json` |
-| Legitimate: Gmail | Fathia's personal Gmail (a Takeout label plus 3 downloads), received by Google | 52 | 37 | Personal mail: the file list stays outside the repository |
-| Legitimate: university | Fathia's university Microsoft 365 mailbox (MedTech / SMU), received by Microsoft; 2020–2026 | 36 | 25 | Includes internal mail, PDFs, zip files, invites and shares |
+| Legitimate: Gmail | My personal Gmail (a Takeout label plus 3 downloads), received by Google | 52 | 37 | Personal mail: the file list stays outside the repository |
+| Legitimate: university | My university Microsoft 365 mailbox (MedTech / SMU), received by Microsoft; 2020–2026 | 36 | 25 | Includes internal mail, PDFs, zip files, invites and shares |
 | **Total legitimate** | | **88** | **62** | |
 
 **How the sets were split**
@@ -46,7 +46,7 @@ The tool gives one of three verdicts: **Malicious**, **Suspicious**, **No indica
 
 Lookups are evaluated separately on a subset, from a frozen, dated cache, and labelled as such.
 
-## 4. Targets (approved by Fathia on 2026-10-11)
+## 4. Targets (fixed on 2026-10-11)
 
 Conditions attached to the approval:
 1. **Counts with confidence ranges, not bare percentages.** The legitimate test set has 62 emails, so each false alarm moves the rate by 1.6 points. Every result is reported as a count with its 95% Wilson range: for example, 0 false alarms out of 62 means "at most about 6%".
@@ -68,10 +68,10 @@ Rules are tuned on the development sets until they meet these targets there. Mee
 
 1. Rules are tuned using the development sets only.
 2. The rule set is frozen with a git tag before the test run.
-   - **`rules-v1`, 2026-10-19**, after Fathia's approval: `phishtriage/rules/scoring.py` is git blob `992ce24647984321d8e77a1ac12b1d610997eead`.
-   - **`rules-v1.1`, 2026-10-20**, approved by Fathia before any test run: rules-v1 plus one fact-code fix. The prize pattern matched "you won't"; all 3 development matches were false. `scoring.py` is unchanged (same blob). On the development sets no verdict changed: `uni-005` went from score 50 to 40 (still Suspicious), and one legitimate email lost its "Low risk" display label. **rules-v1.1 is the version the test run measures.**
-   - **The M7 run must check both before it starts:** the `scoring.py` blob above, and the **behaviour fingerprint** printed on the last line of `phishtriage rules report`, which must be **`2ed349b15a66dae8`**. The fingerprint is a hash of every development verdict, score and finding. It covers what the file check cannot: the fact code, the brand list and library versions also decide verdicts (added 2026-10-20, approved by Fathia). rules-v1's fingerprint was `168b056b90241b5d`.
-3. The test sets are run once. Results are reported as they come out, together with every miss and false alarm and a one-line cause for each (Fathia's investigation).
+   - **`rules-v1`, 2026-10-19**: `phishtriage/rules/scoring.py` is git blob `992ce24647984321d8e77a1ac12b1d610997eead`.
+   - **`rules-v1.1`, 2026-10-20**, frozen before any test run: rules-v1 plus one fact-code fix. The prize pattern matched "you won't"; all 3 development matches were false. `scoring.py` is unchanged (same blob). On the development sets no verdict changed: `uni-005` went from score 50 to 40 (still Suspicious), and one legitimate email lost its "Low risk" display label. **rules-v1.1 is the version the test run measures.**
+   - **The M7 run must check both before it starts:** the `scoring.py` blob above, and the **behaviour fingerprint** printed on the last line of `phishtriage rules report`, which must be **`2ed349b15a66dae8`**. The fingerprint is a hash of every development verdict, score and finding. It covers what the file check cannot: the fact code, the brand list and library versions also decide verdicts (added 2026-10-20). rules-v1's fingerprint was `168b056b90241b5d`.
+3. The test sets are run once. Results are reported as they come out, together with every miss and false alarm and a one-line cause for each (investigated by hand).
 4. Rules are not changed after the test results are seen. If a later version is ever made, `rules-v1.1` stays the headline, and the later version's numbers are only an addendum marked as tuned after seeing the test set.
 
 ## 6. Known limits (stated in the results)
@@ -85,7 +85,7 @@ Rules are tuned on the development sets until they meet these targets there. Mee
 - **Narrow senders.** The Gmail senders are mostly job, cybersecurity and gaming services, so other kinds of newsletters and shops are under-represented.
 - **Older university mail.** The university emails span 2020 to 2026, and old ones may carry signatures whose keys have since changed.
 - **Few attachments.** The legitimate set has few real attachments (14 PDFs, 5 zip files and 1 HTML file, all in university mail) and almost none in Gmail, so false alarms on attachments are weakly tested.
-- **Known, explained case: MedTech's Moodle server fails SPF.** Three genuine Moodle notifications in the development set (`uni-005`, `uni-006`, `uni-019`) claim `medtech.tn`, arrive from the internet and fail SPF with no DMARC pass, exactly like spoofing. Fathia confirmed they are genuine; they stay in the legitimate set. If the tool flags them (or similar Moodle emails in the test set), they count as false alarms, reported with this explanation. It is also a finding worth passing to MedTech's IT team.
+- **Known, explained case: MedTech's Moodle server fails SPF.** Three genuine Moodle notifications in the development set (`uni-005`, `uni-006`, `uni-019`) claim `medtech.tn`, arrive from the internet and fail SPF with no DMARC pass, exactly like spoofing. I confirmed they are genuine; they stay in the legitimate set. If the tool flags them (or similar Moodle emails in the test set), they count as false alarms, reported with this explanation. It is also a finding worth passing to MedTech's IT team.
 - **Hidden text is common on both sides.** Measured on development: some hidden text in 66% of phishing but also 75% of Gmail mail (newsletters hide a preview line). More than 200 hidden words separates better: 53% of phishing, 13% of Gmail mail and 3% of university mail.
 
 ## 7. Privacy of the legitimate set
@@ -140,4 +140,5 @@ Sections 3, 5 and 7 left some details open. They are fixed here before any test 
   - Both were updated (Pillow 13.0.0, certifi 2026.10.19).
   - Image decoding is now limited to PNG, JPEG, GIF, BMP and WebP.
   - On freshly computed facts, the behaviour fingerprint is unchanged (`2ed349b15a66dae8`). The shipped version gives the same verdict, score and findings on every development email as the version M7 measured.
+  - 2026-12-21: two more updates for newly published vulnerabilities, filelock 4.0.12 -> 4.3.0 and dnspython 2.8.0 -> 2.9.2. The full test suite passes; the fingerprint was not recomputed for these two.
 - **The published `scoring.py` differs from the frozen file by one comment line** (2026-10-29): line 3 of its header comment was shortened. Its blob is therefore `fc15639a4ea8d580212e6eb5ce9a5dbf847ec666` instead of `992ce24647984321d8e77a1ac12b1d610997eead`. No code, rule or point changed, so verdicts are identical. The M7 run checked the frozen file.
