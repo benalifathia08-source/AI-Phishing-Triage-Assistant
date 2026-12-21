@@ -1,6 +1,6 @@
 # Scoring rules: choices, decisions and best practices
 
-Rule set **v1.1 (frozen)**, in [`phishtriage/rules/scoring.py`](../phishtriage/rules/scoring.py). Written on 2026-10-19, approved and frozen by Fathia as `rules-v1` the same day; `rules-v1.1` (2026-10-20) adds one fact fix and no rule change (section 7). It has **not been run on the test sets**; that happens once, at M7 (see [EVALUATION.md](../EVALUATION.md)).
+Rule set **v1.1 (frozen)**, in [`phishtriage/rules/scoring.py`](../phishtriage/rules/scoring.py). Written on 2026-10-19 and frozen as `rules-v1` the same day; `rules-v1.1` (2026-10-20) adds one fact fix and no rule change (section 7). It was **run once on the held-out test sets**, on 2026-10-22: see [the results](M7_RESULTS.md) and [the protocol](../EVALUATION.md).
 
 ## 1. Summary
 
@@ -267,7 +267,7 @@ Numbers are development phishing / Gmail / university.
 ## 7. Known false alarms, misses and limits
 
 **The 4 flagged legitimate development emails**, all Suspicious and none Malicious:
-- **3 MedTech Moodle notifications** (`uni-005`, `uni-006`, `uni-019`). They claim `medtech.tn`, arrive from the internet and fail SPF with no DMARC pass, exactly like spoofing. Confirmed genuine by Fathia. Reported as "MedTech's Moodle server fails SPF", which is also a finding worth passing to MedTech's IT team.
+- **3 MedTech Moodle notifications** (`uni-005`, `uni-006`, `uni-019`). They claim `medtech.tn`, arrive from the internet and fail SPF with no DMARC pass, exactly like spoofing. I confirmed they are genuine. Reported as "MedTech's Moodle server fails SPF", which is also a finding worth passing to MedTech's IT team.
 - **1 university zip holding a JavaScript file** (`uni-023`), probably a student project. Accepted: a `.js` file in a zip from an outside sender deserves an analyst's look.
 
 **The 29 missed development phishing emails** are mostly authenticated and show weak signs or none:
@@ -277,7 +277,7 @@ Numbers are development phishing / Gmail / university.
 
 Reputation lookups (domain age, VirusTotal) would catch several of them in real use. The offline headline leaves lookups out on purpose (EVALUATION.md, section 3).
 
-**A legitimacy rule that, on this data, only cost a catch.** Found through Fathia's grading of the AI summaries (2026-10-19, graded email #6), after the rules were frozen:
+**A legitimacy rule that, on this data, only cost a catch.** Found while I graded the AI summaries (2026-10-19, graded email #6), after the rules were frozen:
 - `sample-11984` is an authenticated storage-quota credential lure. COMBO-004 (+20) and TEXT-001 (+15) reach 35, which is Suspicious. LEGIT-001 (−15) takes it to 20, under the threshold.
 - Measured afterwards on the development sets, with the rules run with and without LEGIT-001: it fires on 60 legitimate and 28 phishing emails, but changes **exactly one verdict**, this one, and in the wrong direction. Without it, no legitimate email would get a stronger verdict.
 - Section 3.4 explains why authentication proves the domain and not the honesty. LEGIT-001's gate already applies that idea to disguised senders; this email shows the gap that remains: an honest-looking, authenticated sender whose links go elsewhere.

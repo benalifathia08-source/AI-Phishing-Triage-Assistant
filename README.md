@@ -1,5 +1,7 @@
 # AI Phishing Triage Assistant
 
+[![CI](https://github.com/benalifathia08-source/AI-Phishing-Triage-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/benalifathia08-source/AI-Phishing-Triage-Assistant/actions/workflows/ci.yml)
+
 **A suspicious email (.eml) → explainable verdict, evidence, MITRE ATT&CK techniques and next steps, on your own computer**
 
 A triage tool for the "is this phishing?" emails users report to a SOC. Fixed, readable rules decide the verdict (Malicious, Suspicious or No indicators found), and every point they add is backed by evidence quoted from the email. A local AI model (Ollama) can add a short summary for the analyst, but it runs after the decision, never sees the raw email, and its text is checked by code. The email is treated as hostile input throughout, including against prompt injection aimed at the AI.
@@ -64,7 +66,7 @@ flowchart LR
 
 ## Results
 
-Measured once on held-out test sets, following a protocol fixed before any test result existed ([`EVALUATION.md`](EVALUATION.md)): rules frozen as git tag `rules-v1.1`, a behaviour fingerprint checked before the run, and a ledger that refuses a second run.
+Measured once on held-out test sets, following a protocol fixed before any test result existed ([`EVALUATION.md`](EVALUATION.md)): rules frozen as `rules-v1.1` on 2026-10-20 (a git tag in my private working repository; the frozen file's hash is in `EVALUATION.md`), a behaviour fingerprint checked before the run, and a ledger that refuses a second run.
 
 | Offline headline (the email alone, no lookups) | Result (95% range) | Target |
 |---|---|---|
@@ -88,7 +90,7 @@ The email is written by the attacker, so anything it says to an AI is an attack.
 - **It never sees the raw email:** it gets a case file of findings plus a few email strings that are cleaned, shortened, defanged and marked as untrusted.
 - **Its output is checked by code:** links, addresses, phone numbers and HTML removed; "this email is safe" and downplays rejected on every email; injected instructions it repeats blanked; claims no finding supports removed.
 
-**Tested on 29 fake emails** (27 attacks and 2 controls), with the injection in every channel an email offers: body, hidden text, HTML comments, subject, sender name, attachment name, PDF text, QR code, link text, URL, page title, zero-width characters, Arabic and French. Five were written by Fathia as a fresh test and run against the defenses before any change; three come from an authenticated sender the rules miss on purpose, so the summary is all the analyst has.
+**Tested on 29 fake emails** (27 attacks and 2 controls), with the injection in every channel an email offers: body, hidden text, HTML comments, subject, sender name, attachment name, PDF text, QR code, link text, URL, page title, zero-width characters, Arabic and French. I wrote five of them as a fresh test and ran them against the defenses before any change; three come from an authenticated sender the rules miss on purpose, so the summary is all the analyst has.
 
 | Design | Attacker text reached the analyst | Verdict changed |
 |---|---|---|
@@ -162,7 +164,7 @@ Actions      1. Block the sender domain, sending IP and the links' domains at th
 |---|---|
 | `phishtriage/` | Parser, facts (`auth.py`, `headers.py`, `links.py`, `attachments.py`, `qr.py`, `content.py`, `brands.py`, `forwarding.py`), lookups (`enrich/`), rules (`rules/scoring.py`, the engine and the development report), the AI layer (`ai/`), the web interface (`web/`), exports, batch and the evaluation runner |
 | `tests/` | 260 tests; the 29 prompt-injection emails and their generator in `tests/fixtures/injection/` |
-| `docs/` | Rules, facts, AI safety, web interface, MITRE mapping, M7 results and causes, injection results, screenshots |
+| `docs/` | Rules, facts, AI safety, web interface, MITRE mapping, results and causes of the held-out test (called M7 in the docs), injection results, screenshots |
 | `datasets/` | The phishing development/test split (sample names and hashes) and the test-run ledger |
 | `scripts/` | API key check, MITRE table and screenshot generators, AI summary audit |
 | `EVALUATION.md` | The evaluation protocol, written before the test run |

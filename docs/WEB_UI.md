@@ -46,7 +46,7 @@ The page runs in the analyst's own browser, which is logged in to everything els
 | Other programs or users on the same computer (127.0.0.1 is reachable by all of them) | A secret link printed at start sets an `HttpOnly`, `SameSite=Strict` session cookie; every page and report needs it. Report IDs are 128-bit random | `web/server.py` |
 | The page framed by another site (clickjacking) | `frame-ancestors 'none'` and `X-Frame-Options: DENY` | `web/server.py` |
 | Exposure to the network | The server listens on 127.0.0.1 only; there is no option to change that | `web/server.py` |
-| Another program opens the same port and receives the uploads | On Windows, the `SO_REUSEADDR` that Python's servers set lets a second program bind the same port while the first listens, and connections then go to either. The port is held with `SO_EXCLUSIVEADDRUSE`, and a second copy of the tool stops with a clear message. Found 2026-10-22, when an old copy of the server kept answering some of Fathia's requests | `web/server.py` |
+| Another program opens the same port and receives the uploads | On Windows, the `SO_REUSEADDR` that Python's servers set lets a second program bind the same port while the first listens, and connections then go to either. The port is held with `SO_EXCLUSIVEADDRUSE`, and a second copy of the tool stops with a clear message. Found 2026-10-22, when an old copy of the server kept answering some of my requests | `web/server.py` |
 | A PDF or picture built to crash or stall a native parser (pypdfium2, OpenCV) | The offline analysis runs in a **child process with a time limit**. A crash or a time-out kills and replaces it, and the email is reported as **"Analysis failed: that is not a sign it is safe"**, never as clean. The child gets no API keys | `isolate.py` |
 | Oversized uploads, slow clients | 25 MB limit, `Content-Length` required, 60-second request time-out, one analysis at a time | `web/server.py` |
 | Personal data left behind | Reports in memory only, `Cache-Control: no-store`, `Referrer-Policy: same-origin` (the pages hold no outside link, so no address ever leaves). Lookups are off by default. The lookup cache is purged after 30 days, with deleted rows overwritten (`secure_delete`) and the file compacted | `web/server.py`, `enrich/cache.py` |
@@ -79,7 +79,7 @@ The uploaded file is parsed by a small multipart parser written for this tool, w
 
 It was also checked in a real browser: the hostile email, dark and light themes, phone width, and **forms submitted by the browser itself** (upload with and without the AI option, the session list, "Forget all reports", an export download).
 
-That last check was missing from the first version, and Fathia's first-user test (2026-10-22) found two bugs the test client could not show:
+That last check was missing from the first version, and my first-user test (2026-10-22) found two bugs the test client could not show:
 - **Every upload was refused (403).** The pages set `Referrer-Policy: no-referrer`, under which Chrome sends `Origin: null` for the page's own form, and the server took that for a sandboxed attacker frame. The test client always sent a proper `Origin`.
 - **"Forget all reports" was refused (400).** Its form had no `enctype`, so the browser posted it URL-encoded to a server that reads multipart only. The test client always sent multipart.
 
